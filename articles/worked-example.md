@@ -911,7 +911,7 @@ mysterymodel:::mm_check_resamples(2.7)
 
 figures <- file.path(tempdir(), "worked-example")
 nom <- mm_nomogram(fits$D, out_dir = figures, width = 13, height = 9)
-#> wrote 3 nomogram file(s): /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.pdf, /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.svg, /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.png
+#> wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.png
 nom
 #> <mm_nomogram>
 #>   axes            age, bmi, sex (prior_uti=no), sex (prior_uti=yes), indication
@@ -1102,7 +1102,7 @@ c(between_ticks = direct$bound, lp_scale = direct$lp,
 
 exported <- mysterymodel:::mm_nomogram_export(
   nom$nomogram, figures, "worked-example", width = 13, height = 9)
-#> wrote 3 nomogram file(s): /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.pdf, /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.svg, /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.png
+#> wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.png
 basename(exported)
 #> [1] "worked-example_nomogram.pdf" "worked-example_nomogram.svg"
 #> [3] "worked-example_nomogram.png"
@@ -1192,35 +1192,36 @@ c(functions = length(everything),
   exported = length(intersect(everything, exported_fns)),
   used_here = sum(used))
 #> functions  exported used_here 
-#>        93        22        40
+#>        95        22        40
 sort(everything[!used])
 #>  [1] "mm_an"                        "mm_anova_block"              
-#>  [3] "mm_band_text_clinician"       "mm_band_text_self"           
-#>  [5] "mm_calculator"                "mm_calculator_band"          
-#>  [7] "mm_calculator_comparison"     "mm_calculator_css"           
-#>  [9] "mm_calculator_defaults"       "mm_calculator_disclaimer"    
-#> [11] "mm_calculator_gated_input"    "mm_calculator_gates"         
-#> [13] "mm_calculator_gauge"          "mm_calculator_icons"         
-#> [15] "mm_calculator_ids"            "mm_calculator_model_card"    
-#> [17] "mm_calculator_nomogram"       "mm_calculator_nomogram_panel"
-#> [19] "mm_calculator_threshold"      "mm_calculator_ui"            
-#> [21] "mm_candidate_pairs"           "mm_check_positive"           
-#> [23] "mm_collinearity_report"       "mm_cor_pairs"                
-#> [25] "mm_decision_curve"            "mm_draw_splines"             
-#> [27] "mm_exclusive_axes"            "mm_gvif"                     
-#> [29] "mm_interaction_health"        "mm_interaction_rank"         
-#> [31] "mm_interaction_support"       "mm_matrix_rank"              
-#> [33] "mm_min_resamples"             "mm_no_corrected_interval"    
-#> [35] "mm_no_information"            "mm_nomogram_page"            
-#> [37] "mm_parameter_budget"          "mm_recal_apply"              
-#> [39] "mm_recal_by"                  "mm_recal_intercept"          
-#> [41] "mm_recal_mi"                  "mm_recal_slope"              
-#> [43] "mm_redun_check"               "mm_reference_profile"        
-#> [45] "mm_relabel_axes"              "mm_require_fit"              
-#> [47] "mm_risk_ticks"                "mm_rubin"                    
-#> [49] "mm_title_case"                "mm_title_case_levels"        
-#> [51] "mm_undrawable_blocks"         "mm_unfittable_ordered"       
-#> [53] "mm_vif_check"
+#>  [3] "mm_assert_resamples_used"     "mm_band_text_clinician"      
+#>  [5] "mm_band_text_self"            "mm_calculator"               
+#>  [7] "mm_calculator_band"           "mm_calculator_comparison"    
+#>  [9] "mm_calculator_css"            "mm_calculator_defaults"      
+#> [11] "mm_calculator_disclaimer"     "mm_calculator_gated_input"   
+#> [13] "mm_calculator_gates"          "mm_calculator_gauge"         
+#> [15] "mm_calculator_icons"          "mm_calculator_ids"           
+#> [17] "mm_calculator_model_card"     "mm_calculator_nomogram"      
+#> [19] "mm_calculator_nomogram_panel" "mm_calculator_threshold"     
+#> [21] "mm_calculator_ui"             "mm_candidate_pairs"          
+#> [23] "mm_check_positive"            "mm_collinearity_report"      
+#> [25] "mm_cor_pairs"                 "mm_decision_curve"           
+#> [27] "mm_draw_splines"              "mm_exclusive_axes"           
+#> [29] "mm_gvif"                      "mm_interaction_health"       
+#> [31] "mm_interaction_rank"          "mm_interaction_support"      
+#> [33] "mm_matrix_rank"               "mm_min_resamples"            
+#> [35] "mm_no_corrected_interval"     "mm_no_information"           
+#> [37] "mm_nomogram_page"             "mm_parameter_budget"         
+#> [39] "mm_recal_apply"               "mm_recal_by"                 
+#> [41] "mm_recal_intercept"           "mm_recal_mi"                 
+#> [43] "mm_recal_slope"               "mm_redun_check"              
+#> [45] "mm_reference_profile"         "mm_reject_dots"              
+#> [47] "mm_relabel_axes"              "mm_require_fit"              
+#> [49] "mm_risk_ticks"                "mm_rubin"                    
+#> [51] "mm_title_case"                "mm_title_case_levels"        
+#> [53] "mm_undrawable_blocks"         "mm_unfittable_ordered"       
+#> [55] "mm_vif_check"
 ```
 
 The ones it does not reach are helpers whose results are already on the

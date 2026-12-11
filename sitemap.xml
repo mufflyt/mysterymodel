@@ -14,6 +14,7 @@
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_adequacy.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_an.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_anova_block.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_assert_resamples_used.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_axis_names.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_axis_values.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_band_text_clinician.html</loc></url>
@@ -83,6 +84,7 @@
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_slope.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_redun_check.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_reference_profile.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_reject_dots.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_relabel_axes.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_report_leakage.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_resample.html</loc></url>

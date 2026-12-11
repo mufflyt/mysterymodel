@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -866,7 +866,7 @@ is a check on the rows and not on their number:</p>
 <div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">figures</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/file.path.html" class="external-link">file.path</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempdir</a></span><span class="op">(</span><span class="op">)</span>, <span class="st">"worked-example"</span><span class="op">)</span></span>
 <span><span class="va">nom</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/mm_nomogram.html">mm_nomogram</a></span><span class="op">(</span><span class="va">fits</span><span class="op">$</span><span class="va">D</span>, out_dir <span class="op">=</span> <span class="va">figures</span>, width <span class="op">=</span> <span class="fl">13</span>, height <span class="op">=</span> <span class="fl">9</span><span class="op">)</span></span>
-<span><span class="co">#&gt; wrote 3 nomogram file(s): /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.pdf, /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.svg, /tmp/RtmpuWGMZB/worked-example/uds-d_nomogram.png</span></span>
+<span><span class="co">#&gt; wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.png</span></span>
 <span><span class="va">nom</span></span>
 <span><span class="co">#&gt; &lt;mm_nomogram&gt;</span></span>
 <span><span class="co">#&gt;   axes            age, bmi, sex (prior_uti=no), sex (prior_uti=yes), indication</span></span>
@@ -1015,7 +1015,7 @@ by a reading rather than one that happened not to be.</p>
 <div class="sourceCode" id="cb57"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">exported</span> <span class="op">&lt;-</span> <span class="fu">mysterymodel</span><span class="fu">:::</span><span class="fu"><a href="../reference/mm_nomogram_export.html">mm_nomogram_export</a></span><span class="op">(</span></span>
 <span>  <span class="va">nom</span><span class="op">$</span><span class="va">nomogram</span>, <span class="va">figures</span>, <span class="st">"worked-example"</span>, width <span class="op">=</span> <span class="fl">13</span>, height <span class="op">=</span> <span class="fl">9</span><span class="op">)</span></span>
-<span><span class="co">#&gt; wrote 3 nomogram file(s): /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.pdf, /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.svg, /tmp/RtmpuWGMZB/worked-example/worked-example_nomogram.png</span></span>
+<span><span class="co">#&gt; wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.png</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/basename.html" class="external-link">basename</a></span><span class="op">(</span><span class="va">exported</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] "worked-example_nomogram.pdf" "worked-example_nomogram.svg"</span></span>
 <span><span class="co">#&gt; [3] "worked-example_nomogram.png"</span></span>
@@ -1095,35 +1095,36 @@ agree. D reserved rows, so both of its fingerprints stand alone.</p>
 <span>  exported <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sets.html" class="external-link">intersect</a></span><span class="op">(</span><span class="va">everything</span>, <span class="va">exported_fns</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  used_here <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">used</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; functions  exported used_here </span></span>
-<span><span class="co">#&gt;        93        22        40</span></span>
+<span><span class="co">#&gt;        95        22        40</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/sort.html" class="external-link">sort</a></span><span class="op">(</span><span class="va">everything</span><span class="op">[</span><span class="op">!</span><span class="va">used</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  [1] "mm_an"                        "mm_anova_block"              </span></span>
-<span><span class="co">#&gt;  [3] "mm_band_text_clinician"       "mm_band_text_self"           </span></span>
-<span><span class="co">#&gt;  [5] "mm_calculator"                "mm_calculator_band"          </span></span>
-<span><span class="co">#&gt;  [7] "mm_calculator_comparison"     "mm_calculator_css"           </span></span>
-<span><span class="co">#&gt;  [9] "mm_calculator_defaults"       "mm_calculator_disclaimer"    </span></span>
-<span><span class="co">#&gt; [11] "mm_calculator_gated_input"    "mm_calculator_gates"         </span></span>
-<span><span class="co">#&gt; [13] "mm_calculator_gauge"          "mm_calculator_icons"         </span></span>
-<span><span class="co">#&gt; [15] "mm_calculator_ids"            "mm_calculator_model_card"    </span></span>
-<span><span class="co">#&gt; [17] "mm_calculator_nomogram"       "mm_calculator_nomogram_panel"</span></span>
-<span><span class="co">#&gt; [19] "mm_calculator_threshold"      "mm_calculator_ui"            </span></span>
-<span><span class="co">#&gt; [21] "mm_candidate_pairs"           "mm_check_positive"           </span></span>
-<span><span class="co">#&gt; [23] "mm_collinearity_report"       "mm_cor_pairs"                </span></span>
-<span><span class="co">#&gt; [25] "mm_decision_curve"            "mm_draw_splines"             </span></span>
-<span><span class="co">#&gt; [27] "mm_exclusive_axes"            "mm_gvif"                     </span></span>
-<span><span class="co">#&gt; [29] "mm_interaction_health"        "mm_interaction_rank"         </span></span>
-<span><span class="co">#&gt; [31] "mm_interaction_support"       "mm_matrix_rank"              </span></span>
-<span><span class="co">#&gt; [33] "mm_min_resamples"             "mm_no_corrected_interval"    </span></span>
-<span><span class="co">#&gt; [35] "mm_no_information"            "mm_nomogram_page"            </span></span>
-<span><span class="co">#&gt; [37] "mm_parameter_budget"          "mm_recal_apply"              </span></span>
-<span><span class="co">#&gt; [39] "mm_recal_by"                  "mm_recal_intercept"          </span></span>
-<span><span class="co">#&gt; [41] "mm_recal_mi"                  "mm_recal_slope"              </span></span>
-<span><span class="co">#&gt; [43] "mm_redun_check"               "mm_reference_profile"        </span></span>
-<span><span class="co">#&gt; [45] "mm_relabel_axes"              "mm_require_fit"              </span></span>
-<span><span class="co">#&gt; [47] "mm_risk_ticks"                "mm_rubin"                    </span></span>
-<span><span class="co">#&gt; [49] "mm_title_case"                "mm_title_case_levels"        </span></span>
-<span><span class="co">#&gt; [51] "mm_undrawable_blocks"         "mm_unfittable_ordered"       </span></span>
-<span><span class="co">#&gt; [53] "mm_vif_check"</span></span></code></pre></div>
+<span><span class="co">#&gt;  [3] "mm_assert_resamples_used"     "mm_band_text_clinician"      </span></span>
+<span><span class="co">#&gt;  [5] "mm_band_text_self"            "mm_calculator"               </span></span>
+<span><span class="co">#&gt;  [7] "mm_calculator_band"           "mm_calculator_comparison"    </span></span>
+<span><span class="co">#&gt;  [9] "mm_calculator_css"            "mm_calculator_defaults"      </span></span>
+<span><span class="co">#&gt; [11] "mm_calculator_disclaimer"     "mm_calculator_gated_input"   </span></span>
+<span><span class="co">#&gt; [13] "mm_calculator_gates"          "mm_calculator_gauge"         </span></span>
+<span><span class="co">#&gt; [15] "mm_calculator_icons"          "mm_calculator_ids"           </span></span>
+<span><span class="co">#&gt; [17] "mm_calculator_model_card"     "mm_calculator_nomogram"      </span></span>
+<span><span class="co">#&gt; [19] "mm_calculator_nomogram_panel" "mm_calculator_threshold"     </span></span>
+<span><span class="co">#&gt; [21] "mm_calculator_ui"             "mm_candidate_pairs"          </span></span>
+<span><span class="co">#&gt; [23] "mm_check_positive"            "mm_collinearity_report"      </span></span>
+<span><span class="co">#&gt; [25] "mm_cor_pairs"                 "mm_decision_curve"           </span></span>
+<span><span class="co">#&gt; [27] "mm_draw_splines"              "mm_exclusive_axes"           </span></span>
+<span><span class="co">#&gt; [29] "mm_gvif"                      "mm_interaction_health"       </span></span>
+<span><span class="co">#&gt; [31] "mm_interaction_rank"          "mm_interaction_support"      </span></span>
+<span><span class="co">#&gt; [33] "mm_matrix_rank"               "mm_min_resamples"            </span></span>
+<span><span class="co">#&gt; [35] "mm_no_corrected_interval"     "mm_no_information"           </span></span>
+<span><span class="co">#&gt; [37] "mm_nomogram_page"             "mm_parameter_budget"         </span></span>
+<span><span class="co">#&gt; [39] "mm_recal_apply"               "mm_recal_by"                 </span></span>
+<span><span class="co">#&gt; [41] "mm_recal_intercept"           "mm_recal_mi"                 </span></span>
+<span><span class="co">#&gt; [43] "mm_recal_slope"               "mm_redun_check"              </span></span>
+<span><span class="co">#&gt; [45] "mm_reference_profile"         "mm_reject_dots"              </span></span>
+<span><span class="co">#&gt; [47] "mm_relabel_axes"              "mm_require_fit"              </span></span>
+<span><span class="co">#&gt; [49] "mm_risk_ticks"                "mm_rubin"                    </span></span>
+<span><span class="co">#&gt; [51] "mm_title_case"                "mm_title_case_levels"        </span></span>
+<span><span class="co">#&gt; [53] "mm_undrawable_blocks"         "mm_unfittable_ordered"       </span></span>
+<span><span class="co">#&gt; [55] "mm_vif_check"</span></span></code></pre></div>
 <p>The ones it does not reach are helpers whose results are already on
 the page rather than capabilities going untested: the four-fifths
 resample floor and the no-information Brier appear in the validation

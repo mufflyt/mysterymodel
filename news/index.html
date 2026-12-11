@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,6 +61,8 @@
 <div class="section level3">
 <h3 id="honest-performance-reporting-0-0-0-9000">Honest performance reporting<a class="anchor" aria-label="anchor" href="#honest-performance-reporting-0-0-0-9000"></a></h3>
 <ul><li>
+<code><a href="../reference/mm_validate.html">mm_validate()</a></code> checks that rms ran the resamples it was asked for. <code><a href="../reference/mm_assert_resamples_used.html">mm_assert_resamples_used()</a></code> reads the count from a <code>validate</code> or <code>calibrate</code> object (the <code>n</code> column, and <code>attr(, "B")</code> where calibrate stores it), errors when rms ran a different number than requested, and warns below four fifths as before. <code><a href="../reference/mm_validate.html">mm_validate()</a></code> now refuses anything passed through <code>...</code>, naming the argument meant, so <code>b = 1000</code> cannot silently run the default <code>B = 40</code> as the old nomogram’s <code>rms::calibrate(fit, b = 1000)</code> did.</li>
+<li>
 <code><a href="../reference/mm_validate.html">mm_validate()</a></code> returns one row per basis, because apparent, bootstrap-corrected and held-out numbers are not interchangeable and presenting one as another is the commonest way a published model flatters itself (<a href="https://github.com/mufflyt/mysterymodel/issues/3" class="external-link">#3</a>).</li>
 <li>The fixed-model bootstrap is labelled as what <code><a href="https://rdrr.io/pkg/rms/man/validate.html" class="external-link">rms::validate()</a></code> does: it refits one formula and does not re-derive anything the formula was chosen by. <code><a href="../reference/mm_full_process.html">mm_full_process()</a></code> refits the whole strategy inside every resample and names what it re-executes (<a href="https://github.com/mufflyt/mysterymodel/issues/3" class="external-link">#3</a>).</li>
 <li>Clustered resampling draws whole patients when the project declares a cluster, including inside <code><a href="https://rdrr.io/pkg/rms/man/validate.html" class="external-link">rms::validate()</a></code>, which takes a <code>cluster</code> through <code>predab.resample()</code>. Resampling rows under a clustered design narrows every interval it touches (<a href="https://github.com/mufflyt/mysterymodel/issues/9" class="external-link">#9</a>).</li>

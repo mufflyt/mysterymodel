@@ -7,7 +7,7 @@ another is the commonest way a published model flatters itself.
 ## Usage
 
 ``` r
-mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL)
+mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL, ...)
 ```
 
 ## Arguments
@@ -40,6 +40,11 @@ mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL)
   imputation - made repeatable inside a resample, so their optimism
   reaches the correction instead of being excluded from it. Checked
   against `model` on the development rows before any resample is drawn.
+
+- ...:
+
+  Not used. Anything passed here is an error naming the argument
+  probably meant, so `b = 1000` cannot quietly run the default `B`.
 
 ## Value
 
