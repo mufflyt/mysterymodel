@@ -4,7 +4,7 @@
 \alias{mm_validate}
 \title{Validate the model, on a stated basis}
 \usage{
-mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL)
+mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL, ...)
 }
 \arguments{
 \item{model}{A \code{\link[=mm_model]{mm_model()}}.}
@@ -23,6 +23,9 @@ the strategy's own data-dependent steps - a selection, tuning, an
 imputation - made repeatable inside a resample, so their optimism reaches
 the correction instead of being excluded from it. Checked against \code{model}
 on the development rows before any resample is drawn.}
+
+\item{...}{Not used. Anything passed here is an error naming the argument
+probably meant, so \code{b = 1000} cannot quietly run the default \code{B}.}
 }
 \value{
 An object of class \code{mm_validation}: a data frame of metrics by

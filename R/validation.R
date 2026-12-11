@@ -101,6 +101,89 @@ mm_check_resamples <- function(B) {
   invisible(as.integer(B))
 }
 
+#' Refuse arguments a wrapper would otherwise pass on or drop
+#'
+#' `rms::calibrate(fit, b = 1000)` ran the default 40 resamples while the
+#' paper said 1000: lowercase `b` is not `B`, and `...` swallowed it. A
+#' wrapper that has a `...` calls this first, so a misspelt argument is an
+#' error naming the one that was meant rather than a silent default.
+#'
+#' @param ... What the caller passed through `...`.
+#' @param allowed The wrapper's own argument names, matched against case-
+#'   insensitively to suggest the intended one.
+#' @return `NULL`, invisibly, when `...` is empty.
+#' @keywords internal
+mm_reject_dots <- function(..., allowed) {
+  if (...length() == 0L) return(invisible(NULL))
+  nms <- ...names()
+  if (is.null(nms)) nms <- rep("", ...length())
+  said <- vapply(nms, function(nm) {
+    if (!nzchar(nm)) return("an unnamed argument")
+    meant <- allowed[tolower(allowed) == tolower(nm)]
+    paste0("`", nm, "`",
+           if (length(meant)) paste0(" (did you mean `", meant[1], "`?)"))
+  }, character(1))
+  stop("Unknown argument(s): ", paste(said, collapse = ", "), ". Nothing ",
+       "is passed on to rms, so a misspelt argument would otherwise be ",
+       "ignored and its default used.", call. = FALSE)
+}
+
+#' Check that rms ran the resamples it was asked for
+#'
+#' Reads the number of resamples actually used from an `rms::validate()` or
+#' `rms::calibrate()` result and compares it with `requested`. rms records it
+#' in two places: `calibrate()` stores the `B` it ran as `attr(, "B")`, and
+#' both return an `n` column counting, per index, the resamples that fitted
+#' and gave a non-missing value. A `validate()` object has no `B` attribute
+#' (its row named `"B"` is the Brier score), so there only the count is
+#' available.
+#'
+#' * `attr(, "B")` different from `requested` is an error: rms ran another
+#'   number, the signature of an argument lost in `...`.
+#' * More resamples counted than requested is an error, for the same reason.
+#' * Fewer counted than requested means some failed to fit. Below four
+#'   fifths ([mm_min_resamples()]) that is a warning, the rule
+#'   [mm_validate()] and [mm_full_process()] already apply; above it the
+#'   count is returned for the caller to disclose.
+#' * No readable count is an error, since nothing can then be checked.
+#'
+#' @param obj A `validate` or `calibrate` object from rms.
+#' @param requested The `B` that was asked for, checked by
+#'   [mm_check_resamples()].
+#' @return The resamples used, as an integer, invisibly.
+#' @keywords internal
+mm_assert_resamples_used <- function(obj, requested) {
+  requested <- mm_check_resamples(requested)
+  ran <- attr(obj, "B")
+  if (!is.null(ran) && !identical(as.integer(ran), requested)) {
+    stop("rms ran ", ran, " resamples, not the ", requested, " requested. ",
+         "An argument meant as `B` (for example `b =`) was probably ",
+         "swallowed by `...`, and the default ran instead.", call. = FALSE)
+  }
+  n <- if (!is.null(colnames(obj)) && "n" %in% colnames(obj)) obj[, "n"]
+  # calibrate() counts per predicted point, and a point can be missing in a
+  # resample that fitted, so the largest count is the number that fitted.
+  used <- if (length(n) && !all(is.na(n))) as.integer(max(n, na.rm = TRUE))
+  if (is.null(used)) {
+    stop("The rms object has no `n` column, so the number of resamples ",
+         "used cannot be checked against the ", requested, " requested.",
+         call. = FALSE)
+  }
+  if (used > requested) {
+    stop("rms used ", used, " resamples, more than the ", requested,
+         " requested. An argument meant as `B` was probably swallowed by ",
+         "`...`.", call. = FALSE)
+  }
+  if (used < mm_min_resamples(requested)) {
+    warning("rms fitted only ", used, " of ", requested,
+            " bootstrap resamples, so the fixed-model correction is averaged ",
+            "over the ones that converged. An optimism estimated from a ",
+            "self-selected subset is not the quantity it claims to be.",
+            call. = FALSE)
+  }
+  invisible(used)
+}
+
 #' Validate the model, on a stated basis
 #'
 #' Returns one row per basis, because the three numbers a clinical prediction
@@ -169,6 +252,8 @@ mm_check_resamples <- function(B) {
 #'   imputation - made repeatable inside a resample, so their optimism reaches
 #'   the correction instead of being excluded from it. Checked against `model`
 #'   on the development rows before any resample is drawn.
+#' @param ... Not used. Anything passed here is an error naming the argument
+#'   probably meant, so `b = 1000` cannot quietly run the default `B`.
 #'
 #' @section The scaled Brier column:
 #'
@@ -192,7 +277,8 @@ mm_check_resamples <- function(B) {
 #' mm_validate(fit, cohort, B = 25)
 #' @export
 mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
-                        refit = NULL) {
+                        refit = NULL, ...) {
+  mm_reject_dots(..., allowed = c("B", "full_process", "refit"))
   if (!inherits(model, "mm_model")) {
     stop("`model` must come from mm_model().", call. = FALSE)
   }
@@ -256,22 +342,10 @@ mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
 
   # `predab.resample()` keeps only the resamples that fitted, `btrain[1:j, ]`,
   # and its own report of the shortfall is behind `pr`, which defaults off.
-  # So a corrected index can be an average over a self-selected subset with
-  # nothing on the object to say so. rms does return the count, as the `n`
-  # column, and the full-process row next door has disclosed its own count
-  # since it was written.
-  fitted_resamples <- if ("n" %in% colnames(val)) {
-    unname(val["Dxy", "n"])
-  } else NA_integer_
-  enough <- is.na(fitted_resamples) ||
-    fitted_resamples >= mm_min_resamples(B)
-  if (!enough) {
-    warning("rms fitted only ", fitted_resamples, " of ", B,
-            " bootstrap resamples, so the fixed-model correction is averaged ",
-            "over the ones that converged. An optimism estimated from a ",
-            "self-selected subset is not the quantity it claims to be.",
-            call. = FALSE)
-  }
+  # mm_assert_resamples_used() reads the count rms returns and warns below
+  # four fifths, the rule the full-process row next door also applies.
+  fitted_resamples <- mm_assert_resamples_used(val, B)
+  enough <- fitted_resamples >= mm_min_resamples(B)
 
   rows[[length(rows) + 1L]] <- data.frame(
     basis = "bootstrap, fixed model",
@@ -288,8 +362,7 @@ mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
     note = sprintf(paste("rms::validate, %s of %d resample(s) fitted.",
                          "Refits the same formula; does not re-derive knots",
                          "or levels. Resampled by %s%s"),
-                   if (is.na(fitted_resamples)) "an unreported number" else
-                     format(fitted_resamples), B,
+                   format(fitted_resamples), B,
                    if (is.null(project$cluster_id)) "row" else
                      paste0("whole ", project$cluster_id),
                    if (enough) "" else

@@ -51,6 +51,14 @@ implemented, the record in `inst/decisions.md` that settled it.
 
 ## Honest performance reporting
 
+* `mm_validate()` checks that rms ran the resamples it was asked for.
+  `mm_assert_resamples_used()` reads the count from a `validate` or
+  `calibrate` object (the `n` column, and `attr(, "B")` where calibrate
+  stores it), errors when rms ran a different number than requested, and
+  warns below four fifths as before. `mm_validate()` now refuses anything
+  passed through `...`, naming the argument meant, so `b = 1000` cannot
+  silently run the default `B = 40` as the old nomogram's
+  `rms::calibrate(fit, b = 1000)` did.
 * `mm_validate()` returns one row per basis, because apparent,
   bootstrap-corrected and held-out numbers are not interchangeable and
   presenting one as another is the commonest way a published model flatters
