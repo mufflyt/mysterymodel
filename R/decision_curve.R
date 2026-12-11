@@ -131,6 +131,13 @@ mm_decision_curve <- function(obs, pred, thresholds = seq(0, 0.5, by = 0.01),
   # The package's one rule for what an event is, so a curve cannot read an
   # outcome the other way round from the model that produced `pred`.
   mm_check_positive(obs, positive, "mm_decision_curve")
+  if (is.null(positive) && is.numeric(obs) &&
+      !all(stats::na.omit(obs) %in% c(0, 1))) {
+    u <- sort(unique(obs[!is.na(obs)]))
+    stop("mm_decision_curve(): the outcome holds ",
+         paste(signif(utils::head(u, 5), 4), collapse = ", "),
+         ". It must be 0/1, logical, or a two-level factor.", call. = FALSE)
+  }
   y <- mm_event_indicator(obs, positive)
 
   if (!length(thresholds) || anyNA(thresholds) || !is.numeric(thresholds) ||

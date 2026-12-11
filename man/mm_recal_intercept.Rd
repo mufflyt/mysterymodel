@@ -4,7 +4,7 @@
 \alias{mm_recal_intercept}
 \title{Fit an intercept correction on a recalibration sample}
 \usage{
-mm_recal_intercept(lp, y, cluster = NULL, positive = NULL)
+mm_recal_intercept(lp, y, cluster = NULL, positive = NULL, row_id = NULL)
 }
 \arguments{
 \item{lp}{Linear predictors from the FROZEN model, not refitted here. For an
@@ -15,10 +15,14 @@ mm_recal_intercept(lp, y, cluster = NULL, positive = NULL)
 \item{cluster}{An identifier for rows that are not independent, or \code{NULL}.}
 
 \item{positive}{The level that means the event, as in \code{\link[=mm_project]{mm_project()}}.}
+
+\item{row_id}{Optional identifiers of the rows, one per element of \code{lp}.
+Recorded so \code{\link[=mm_recal_report]{mm_recal_report()}} can refuse to evaluate the correction on
+any of the rows it was fitted on.}
 }
 \value{
 A list: \code{a}, \code{se}, \code{n}, \code{events}, \code{cluster_robust}, \code{n_clusters},
-and a one-line \code{reason}.
+\code{fitted_on} (row ids and a data fingerprint), and a one-line \code{reason}.
 }
 \description{
 Fits \code{y ~ offset(lp)}, so the model's linear predictor is held fixed and the

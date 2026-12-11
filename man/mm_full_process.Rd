@@ -9,7 +9,8 @@ mm_full_process(
   cohort,
   B = 200L,
   min_valid = mm_min_resamples(B),
-  refit = NULL
+  refit = NULL,
+  retune = FALSE
 )
 }
 \arguments{
@@ -29,6 +30,11 @@ data-dependent choice this function cannot see - a selection step, tuning,
 an imputation - so the choice is re-made inside every resample and its
 optimism is in the correction. It is called once on the development rows
 first, and must give the same equation as \code{model}.}
+
+\item{retune}{\code{TRUE} to declare that \code{refit} re-chooses the penalty inside
+each resample. Required when \code{model} is penalised: a penalty chosen once
+on all the rows and then held fixed leaves the optimism of choosing it
+out of the correction.}
 }
 \value{
 A list with the optimism, the corrected metrics and the count of
@@ -75,4 +81,13 @@ resample missing a factor level, or separating, is a real feature of small
 cohorts, and an optimism averaged over the survivors of a selection nobody
 reported is not the quantity it claims to be.
 }
+\section{Imputation and selection}{
+
+A model that carries \code{imputation = list(m, maxit, selection)} was developed
+on multiply imputed data. Its \code{refit} must return models carrying the same
+\code{m} and \code{maxit}, which is checked on every resample and is an error on
+mismatch. \code{selection = "single"}, terms chosen on one imputed data set, is
+refused; \code{"across"} (chosen over all imputations) and \code{"none"} are accepted.
+}
+
 \keyword{internal}

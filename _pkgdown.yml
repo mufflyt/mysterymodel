@@ -76,6 +76,7 @@ reference:
       - mm_recal_apply
       - mm_recal_by
       - mm_recal_mi
+      - mm_recal_report
       - mm_rubin
   - title: Clinical utility
     desc: >

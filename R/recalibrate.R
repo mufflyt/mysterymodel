@@ -52,8 +52,11 @@
 #' @param y The observed outcome, in any form [mm_model()] accepts.
 #' @param cluster An identifier for rows that are not independent, or `NULL`.
 #' @param positive The level that means the event, as in [mm_project()].
+#' @param row_id Optional identifiers of the rows, one per element of `lp`.
+#'   Recorded so [mm_recal_report()] can refuse to evaluate the correction on
+#'   any of the rows it was fitted on.
 #' @return A list: `a`, `se`, `n`, `events`, `cluster_robust`, `n_clusters`,
-#'   and a one-line `reason`.
+#'   `fitted_on` (row ids and a data fingerprint), and a one-line `reason`.
 #' @examples
 #' cohort <- mm_synthetic_cohort(n = 400, seed = 9)
 #' fit <- suppressWarnings(mm_model(
@@ -62,7 +65,8 @@
 #' lp <- as.numeric(fit$fit$linear.predictors)
 #' mm_recal_intercept(lp, cohort$event, positive = 1)$reason
 #' @export
-mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL) {
+mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL,
+                                  row_id = NULL) {
   mm_check_positive(y, positive, "mm_recal_intercept")
   y <- mm_event_indicator(y, positive)
   lp <- as.numeric(lp)
@@ -71,6 +75,7 @@ mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL) {
          length(y), " outcome(s).", call. = FALSE)
   }
   keep <- !is.na(lp) & !is.na(y)
+  fitted_on <- mm_recal_fitted_on(lp, y, row_id, keep)
   lp <- lp[keep]
   y <- y[keep]
   if (!is.null(cluster)) cluster <- as.character(cluster)[keep]
@@ -94,7 +99,7 @@ mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL) {
     sqrt(sandwich::vcovCL(m, cluster = cluster)[1, 1])
   } else sqrt(stats::vcov(m)[1, 1])
   list(a = a, se = se, n = length(y), events = sum(y),
-       cluster_robust = robust,
+       cluster_robust = robust, fitted_on = fitted_on,
        n_clusters = if (is.null(cluster)) NA_integer_ else length(unique(cluster)),
        reason = sprintf(paste("intercept correction %+.4f (SE %.4f, %s) from",
                               "%d rows, %d event(s) (%.1f%%)"),
@@ -119,7 +124,7 @@ mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL) {
 #'
 #' @inheritParams mm_recal_intercept
 #' @return A list: `a`, `b`, `se_a`, `se_b`, `b_z`, `b_p`, `n`, `events`,
-#'   `cluster_robust`, `n_clusters`, and a one-line `reason`.
+#'   `cluster_robust`, `n_clusters`, `fitted_on`, and a one-line `reason`.
 #' @examples
 #' cohort <- mm_synthetic_cohort(n = 400, seed = 9)
 #' fit <- suppressWarnings(mm_model(
@@ -128,7 +133,8 @@ mm_recal_intercept <- function(lp, y, cluster = NULL, positive = NULL) {
 #' lp <- as.numeric(fit$fit$linear.predictors)
 #' mm_recal_slope(lp, cohort$event, positive = 1)$b
 #' @export
-mm_recal_slope <- function(lp, y, cluster = NULL, positive = NULL) {
+mm_recal_slope <- function(lp, y, cluster = NULL, positive = NULL,
+                              row_id = NULL) {
   mm_check_positive(y, positive, "mm_recal_slope")
   y <- mm_event_indicator(y, positive)
   lp <- as.numeric(lp)
@@ -137,6 +143,7 @@ mm_recal_slope <- function(lp, y, cluster = NULL, positive = NULL) {
          length(y), " outcome(s).", call. = FALSE)
   }
   keep <- !is.na(lp) & !is.na(y)
+  fitted_on <- mm_recal_fitted_on(lp, y, row_id, keep)
   lp <- lp[keep]
   y <- y[keep]
   if (!is.null(cluster)) cluster <- as.character(cluster)[keep]
@@ -161,7 +168,7 @@ mm_recal_slope <- function(lp, y, cluster = NULL, positive = NULL) {
   list(a = unname(cf[[1]]), b = unname(cf[[2]]),
        se_a = unname(se[[1]]), se_b = unname(se[[2]]),
        b_z = z, b_p = p, n = length(y), events = sum(y),
-       cluster_robust = robust,
+       cluster_robust = robust, fitted_on = fitted_on,
        n_clusters = if (is.null(cluster)) NA_integer_ else length(unique(cluster)),
        reason = sprintf(paste("two-parameter correction a %+.4f (SE %.4f),",
                               "b %.4f (SE %.4f, %s from 1: z %.2f, p %.4f),",
@@ -201,6 +208,84 @@ mm_recal_apply <- function(lp, a, b = 1) {
          "model.", call. = FALSE)
   }
   stats::plogis(a + b * as.numeric(lp))
+}
+
+#' Which rows a correction was fitted on
+#'
+#' @param lp,y The linear predictors and 0/1 outcomes before dropping.
+#' @param row_id Row identifiers, or `NULL`.
+#' @param keep The rows used.
+#' @return A list: `row_id` (or `NULL`) and `fingerprint`.
+#' @keywords internal
+mm_recal_fitted_on <- function(lp, y, row_id, keep) {
+  if (!is.null(row_id) && length(row_id) != length(lp)) {
+    stop("`row_id` has ", length(row_id), " element(s) for ", length(lp),
+         " linear predictor(s).", call. = FALSE)
+  }
+  list(row_id = if (is.null(row_id)) NULL else as.character(row_id)[keep],
+       fingerprint = digest::digest(list(as.numeric(lp[keep]),
+                                         as.integer(y[keep]))))
+}
+
+#' Evaluate a recalibration on rows it was not fitted on
+#'
+#' Applies `a` and `b` from [mm_recal_intercept()] or [mm_recal_slope()] to
+#' `lp` and reports the calibration intercept, slope, c-statistic and Brier
+#' score of the corrected probabilities. A correction scored on the rows it
+#' was fitted on is calibrated by construction, so this refuses when the
+#' evaluation rows are the fitting rows (same data fingerprint) or share any
+#' `row_id` with them. Without row ids only an identical sample is detected;
+#' pass `row_id` to both calls to catch partial overlap.
+#'
+#' @param recal A result of [mm_recal_intercept()] or [mm_recal_slope()].
+#' @inheritParams mm_recal_intercept
+#' @return A one-row data frame of metrics with a `note`.
+#' @examples
+#' cohort <- mm_synthetic_cohort(n = 800, seed = 9)
+#' fit <- suppressWarnings(mm_model(
+#'   mm_project("recal", "event", c("age", "bmi"),
+#'              positive_class = 1, cohort = cohort), cohort))
+#' lp <- as.numeric(fit$fit$linear.predictors)
+#' half <- seq_len(400)
+#' r <- mm_recal_slope(lp[half], cohort$event[half], positive = 1,
+#'                     row_id = half)
+#' mm_recal_report(r, lp[-half], cohort$event[-half], positive = 1,
+#'                 row_id = seq(401, 800))
+#' @export
+mm_recal_report <- function(recal, lp, y, positive = NULL, row_id = NULL) {
+  if (!is.list(recal) || is.null(recal$fitted_on)) {
+    stop("mm_recal_report(): `recal` carries no record of the rows it was ",
+         "fitted on. Pass the result of mm_recal_intercept() or ",
+         "mm_recal_slope().", call. = FALSE)
+  }
+  mm_check_positive(y, positive, "mm_recal_report")
+  y <- mm_event_indicator(y, positive)
+  lp <- as.numeric(lp)
+  if (length(lp) != length(y)) {
+    stop("mm_recal_report(): ", length(lp), " linear predictor(s) for ",
+         length(y), " outcome(s).", call. = FALSE)
+  }
+  keep <- !is.na(lp) & !is.na(y)
+  here <- mm_recal_fitted_on(lp, y, row_id, keep)
+  if (identical(here$fingerprint, recal$fitted_on$fingerprint)) {
+    stop("mm_recal_report(): these are the rows the correction was fitted ",
+         "on. A recalibration evaluated on its own fitting rows is ",
+         "calibrated by construction and says nothing.", call. = FALSE)
+  }
+  shared <- intersect(here$row_id, recal$fitted_on$row_id)
+  if (length(shared)) {
+    stop("mm_recal_report(): ", length(shared), " evaluation row(s) were ",
+         "used to fit the correction (e.g. ",
+         paste(utils::head(shared, 3), collapse = ", "), "). Evaluate on ",
+         "rows the correction has not seen.", call. = FALSE)
+  }
+  b <- if (is.null(recal$b)) 1 else recal$b
+  p <- mm_recal_apply(lp[keep], recal$a, b)
+  mm_metrics(p, y[keep], basis = "recalibrated, independent rows",
+             note = sprintf("a %+.4f, b %.4f, applied to %d row(s) %s",
+                            recal$a, b, sum(keep),
+                            if (is.null(row_id)) "checked by fingerprint only"
+                            else "with no row in common"))
 }
 
 #' Per-stratum intercept corrections
