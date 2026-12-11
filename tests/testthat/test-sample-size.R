@@ -49,20 +49,22 @@ test_that("events per parameter is reported but is not the criterion", {
   # A cohort can clear ten events per parameter and still be inadequate on
   # the Riley requirement, which is the point of not gating on the old rule.
   a <- mm_adequacy(n = 400, events = 120, parameters = 10,
-                   nagelkerke = 0.02, likelihood_ratio = 12)
+                   nagelkerke = 0.02, likelihood_ratio = 12,
+                   r2_source = "anticipated")
   expect_gt(a$events_per_parameter, 10)
   expect_false(a$adequate)
 })
 
 test_that("shrinkage is the fraction of signal not spent on parameters", {
   a <- mm_adequacy(n = 1000, events = 200, parameters = 5,
-                   nagelkerke = 0.1, likelihood_ratio = 50)
+                   nagelkerke = 0.1, likelihood_ratio = 50,
+                   r2_source = "anticipated")
   expect_equal(a$heuristic_shrinkage, (50 - 5) / 50)
 })
 
 test_that("an uncomputable requirement is reported, not guessed", {
   a <- mm_adequacy(n = 100, events = 0, parameters = 3,
-                   nagelkerke = NA_real_)
+                   nagelkerke = NA_real_, r2_source = "anticipated")
   expect_false(a$adequate)
   expect_match(a$reason, "could not be computed")
 })
@@ -141,7 +143,8 @@ test_that("judging the supplied rows would have been the lenient error", {
     events = sum(mm_event_indicator(cohort$event, 1)),
     parameters = model$adequacy$parameters,
     nagelkerke = model$adequacy$nagelkerke,
-    likelihood_ratio = unname(model$fit$stats[["Model L.R."]]))
+    likelihood_ratio = unname(model$fit$stats[["Model L.R."]]),
+    r2_source = model$adequacy$r2_source, allow_apparent = TRUE)
 
   expect_gt(model$adequacy$short_by, as_supplied$short_by)
 })
@@ -165,7 +168,8 @@ test_that("a likelihood ratio rms never computed is reported, not raised", {
   # "missing value where TRUE/FALSE needed", which names nothing.
   for (absent in list(NULL, numeric(0))) {
     a <- mm_adequacy(n = 300, events = 30, parameters = 5,
-                     nagelkerke = 0.1, likelihood_ratio = absent)
+                     nagelkerke = 0.1, likelihood_ratio = absent,
+                     r2_source = "anticipated")
     expect_true(is.na(a$heuristic_shrinkage))
   }
 })
@@ -175,10 +179,10 @@ test_that("the adequacy object records the assumption behind its requirement", {
   # beside the target it was computed under. A stricter target asks for more.
   loose <- mm_adequacy(n = 500, events = 60, parameters = 8,
                        nagelkerke = 0.15, likelihood_ratio = 40,
-                       shrinkage = 0.9)
+                       shrinkage = 0.9, r2_source = "anticipated")
   tight <- mm_adequacy(n = 500, events = 60, parameters = 8,
                        nagelkerke = 0.15, likelihood_ratio = 40,
-                       shrinkage = 0.95)
+                       shrinkage = 0.95, r2_source = "anticipated")
   expect_equal(loose$target_shrinkage, 0.9)
   expect_equal(tight$target_shrinkage, 0.95)
   expect_gt(tight$required_n, loose$required_n)

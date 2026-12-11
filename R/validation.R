@@ -252,6 +252,8 @@ mm_assert_resamples_used <- function(obj, requested) {
 #'   imputation - made repeatable inside a resample, so their optimism reaches
 #'   the correction instead of being excluded from it. Checked against `model`
 #'   on the development rows before any resample is drawn.
+#' @param retune Passed to [mm_full_process()]: `TRUE` declares that `refit`
+#'   re-tunes a penalty inside each resample.
 #' @param ... Not used. Anything passed here is an error naming the argument
 #'   probably meant, so `b = 1000` cannot quietly run the default `B`.
 #'
@@ -277,8 +279,11 @@ mm_assert_resamples_used <- function(obj, requested) {
 #' mm_validate(fit, cohort, B = 25)
 #' @export
 mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
-                        refit = NULL, ...) {
-  mm_reject_dots(..., allowed = c("B", "full_process", "refit"))
+                        refit = NULL, retune = FALSE, ...) {
+  mm_reject_dots(..., allowed = c("B", "full_process", "refit", "retune"))
+  if (!is.logical(retune) || length(retune) != 1L || is.na(retune)) {
+    stop("`retune` must be TRUE or FALSE.", call. = FALSE)
+  }
   if (!inherits(model, "mm_model")) {
     stop("`model` must come from mm_model().", call. = FALSE)
   }
@@ -375,7 +380,8 @@ mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
   # Bootstrap, whole strategy.
   fp <- NULL
   if (isTRUE(full_process)) {
-    fp <- mm_full_process(model, cohort, B = B, refit = refit)
+    fp <- mm_full_process(model, cohort, B = B, refit = refit,
+                          retune = retune)
     rows[[length(rows) + 1L]] <- data.frame(
       basis = "bootstrap, full process",
       n = model$n_dev, events = model$events_dev,

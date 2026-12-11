@@ -10,7 +10,11 @@ mm_adequacy(
   parameters,
   nagelkerke,
   likelihood_ratio = NA_real_,
-  shrinkage = 0.9
+  shrinkage = 0.9,
+  r2_source = c("anticipated", "adjusted", "apparent"),
+  allow_apparent = FALSE,
+  candidate_parameters = NULL,
+  selected = FALSE
 )
 }
 \arguments{
@@ -20,13 +24,23 @@ back off the fit for that reason.}
 
 \item{events}{Outcome events among those rows.}
 
-\item{parameters}{Non-intercept model parameters.}
+\item{parameters}{Non-intercept parameters of the fitted model.}
 
-\item{nagelkerke}{Nagelkerke R-squared from the fitted model.}
+\item{nagelkerke}{Nagelkerke R-squared, of the kind \code{r2_source} names.}
 
 \item{likelihood_ratio}{Model likelihood ratio chi-squared.}
 
 \item{shrinkage}{Target shrinkage for the requirement, conventionally 0.9.}
+
+\item{r2_source}{Where \code{nagelkerke} came from: \code{"anticipated"} (from outside
+these data), \code{"adjusted"} (optimism-adjusted) or \code{"apparent"}. Required.}
+
+\item{allow_apparent}{\code{TRUE} to accept an apparent R-squared anyway.}
+
+\item{candidate_parameters}{Parameters considered before any selection.
+Defaults to \code{parameters}, and is required when \code{selected = TRUE}.}
+
+\item{selected}{Whether the fitted terms were chosen from a larger set.}
 }
 \value{
 An object of class \code{mm_adequacy}.
@@ -46,9 +60,15 @@ is what the specification asks for.
 One circularity is disclosed rather than hidden. The required sample size
 depends on the model's explanatory performance, which before fitting is a
 guess and after fitting is an estimate from the very data whose adequacy is
-in question. The figure here uses the fitted Nagelkerke R-squared, so it
-answers "was this sample adequate for the model it produced", not "how
-large a sample should have been collected". The second question needs an
-R-squared from outside these data.
+in question. The apparent R-squared of the fitted model is optimistic and
+makes the requirement too lenient, so it is refused unless
+\code{allow_apparent = TRUE}, and \code{r2_source} is printed beside the figure.
+\code{\link[=mm_model]{mm_model()}} passes the apparent value shrunk by the heuristic shrinkage
+factor (Riley et al. 2020), labelled "adjusted".
+
+The parameter count is the CANDIDATE count. A model whose terms were
+selected spent the degrees of freedom of every term it considered, not only
+of those it kept, so \code{selected = TRUE} requires \code{candidate_parameters}, and
+a candidate count below the fitted count is refused.
 }
 \keyword{internal}

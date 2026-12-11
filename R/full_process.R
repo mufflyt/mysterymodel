@@ -51,14 +51,51 @@
 #'   an imputation - so the choice is re-made inside every resample and its
 #'   optimism is in the correction. It is called once on the development rows
 #'   first, and must give the same equation as `model`.
+#' @param retune `TRUE` to declare that `refit` re-chooses the penalty inside
+#'   each resample. Required when `model` is penalised: a penalty chosen once
+#'   on all the rows and then held fixed leaves the optimism of choosing it
+#'   out of the correction.
+#'
+#' @section Imputation and selection:
+#' A model that carries `imputation = list(m, maxit, selection)` was developed
+#' on multiply imputed data. Its `refit` must return models carrying the same
+#' `m` and `maxit`, which is checked on every resample and is an error on
+#' mismatch. `selection = "single"`, terms chosen on one imputed data set, is
+#' refused; `"across"` (chosen over all imputations) and `"none"` are accepted.
 #'
 #' @return A list with the optimism, the corrected metrics and the count of
 #'   valid resamples.
 #' @keywords internal
 mm_full_process <- function(model, cohort, B = 200L,
                             min_valid = mm_min_resamples(B),
-                            refit = NULL) {
+                            refit = NULL, retune = FALSE) {
   B <- mm_check_resamples(B)
+  dev_penalty <- mm_penalty_of(model)
+  if (dev_penalty > 0 && (is.null(refit) || !isTRUE(retune))) {
+    stop("this model is penalised (penalty ", format(dev_penalty), "), and a ",
+         "penalty chosen once on all the rows is a data-dependent choice. ",
+         "Pass a `refit` that re-tunes the penalty inside each resample and ",
+         "`retune = TRUE`, or the optimism of choosing it is not corrected.",
+         call. = FALSE)
+  }
+  imputation <- model$imputation
+  if (!is.null(imputation)) {
+    if (!is.numeric(imputation$m) || !is.numeric(imputation$maxit)) {
+      stop("`model$imputation` must carry numeric `m` and `maxit`.",
+           call. = FALSE)
+    }
+    if (identical(imputation$selection, "single")) {
+      stop("terms were selected on a single imputed data set, so the choice ",
+           "depends on one draw of the missing values. Select across all ",
+           "imputations (`selection = \"across\"`) instead.", call. = FALSE)
+    }
+    if (is.null(refit)) {
+      stop("this model was developed on multiply imputed data, so the ",
+           "imputation must be repeated inside each resample: pass a ",
+           "`refit` that imputes with m = ", imputation$m, " and maxit = ",
+           imputation$maxit, ".", call. = FALSE)
+    }
+  }
   if (!is.null(refit) && !is.function(refit)) {
     stop("`refit` must be a function(project, draw) returning an mm_model, ",
          "not ", class(refit)[1], ".", call. = FALSE)
@@ -111,11 +148,13 @@ mm_full_process <- function(model, cohort, B = 200L,
            "model nobody fitted.\n  model: ", one(model$formula),
            "\n  refit: ", one(ref$formula), call. = FALSE)
     }
+    mm_check_refit_matches(model, ref, dev_penalty)
   }
 
   gaps <- matrix(NA_real_, nrow = B, ncol = length(wanted),
                  dimnames = list(NULL, wanted))
   failures <- character(0)
+  penalties <- rep(NA_real_, B)
 
   for (b in seq_len(B)) {
     set.seed(project$seed + b)
@@ -134,6 +173,8 @@ mm_full_process <- function(model, cohort, B = 200L,
                    interactions = model$interactions, knots = model$knots,
                    check_leakage = FALSE)
         else refit(project, draw))
+      mm_check_refit_matches(model, drawn, dev_penalty)
+      penalties[b] <- mm_penalty_of(drawn)
       y_draw <- mm_event_indicator(draw[[project$outcome]],
                                    project$positive_class)
       in_sample <- mm_metrics(mm_predict(drawn, draw)$.pred, y_draw,
@@ -142,6 +183,7 @@ mm_full_process <- function(model, cohort, B = 200L,
                                basis = "original")
       unlist(in_sample[wanted]) - unlist(out_sample[wanted])
     }, error = function(e) {
+      if (inherits(e, "mm_guard_error")) stop(e)
       failures <<- c(failures, conditionMessage(e))
       NULL
     })
@@ -150,6 +192,15 @@ mm_full_process <- function(model, cohort, B = 200L,
 
   usable <- stats::complete.cases(gaps)
   valid <- sum(usable)
+  # A grid search can land on the same value every time, so this warns
+  # rather than refuses; a penalty that never moves usually means it was not
+  # re-tuned at all.
+  if (dev_penalty > 0 && valid > 1L &&
+      all(penalties[usable] == dev_penalty)) {
+    warning("`retune = TRUE`, but every resample's penalty equals the ",
+            "development penalty (", format(dev_penalty), "). Check that ",
+            "`refit` re-chooses it on `draw`.", call. = FALSE)
+  }
   optimism <- colMeans(gaps, na.rm = TRUE)
   corrected <- unlist(apparent[wanted]) - optimism
 
@@ -232,7 +283,92 @@ mm_full_process <- function(model, cohort, B = 200L,
        monte_carlo_se = monte_carlo_se,
        no_information_brier = no_information,
        eligibility = eligible[setdiff(names(eligible), "usable")],
+       fingerprint = mm_fit_fingerprint(model),
        valid = valid, B = B, adequate = adequate, note = note,
        covers = covers, held_fixed = held_fixed,
        failures = unique(failures))
+}
+
+#' Total penalty of a fit, 0 when unpenalised
+#' @param model An [mm_model()].
+#' @return One number.
+#' @keywords internal
+mm_penalty_of <- function(model) {
+  pm <- model$fit$penalty.matrix
+  if (is.null(pm)) 0 else sum(abs(pm))
+}
+
+#' Refuse a refit whose penalty or imputation differs from development
+#'
+#' Raises a condition of class `mm_guard_error`, which the resample loop
+#' re-raises instead of counting as a failed resample.
+#' @param model The development [mm_model()].
+#' @param drawn A model returned by `refit`.
+#' @param dev_penalty `mm_penalty_of(model)`.
+#' @return `TRUE`, invisibly, or an error.
+#' @keywords internal
+mm_check_refit_matches <- function(model, drawn, dev_penalty) {
+  guard <- function(...) {
+    stop(structure(class = c("mm_guard_error", "error", "condition"),
+                   list(message = paste0(...), call = NULL)))
+  }
+  if (dev_penalty > 0 && mm_penalty_of(drawn) <= 0) {
+    guard("`retune = TRUE`, but `refit` returned an unpenalised model, so ",
+          "it does not re-tune the penalty the development model used.")
+  }
+  want <- model$imputation
+  if (!is.null(want)) {
+    got <- drawn$imputation
+    same <- !is.null(got) && identical(as.numeric(got$m), as.numeric(want$m)) &&
+      identical(as.numeric(got$maxit), as.numeric(want$maxit))
+    if (!same) {
+      guard("`refit` imputed with m = ", format(got$m %||% NA), ", maxit = ",
+            format(got$maxit %||% NA), ", but development used m = ",
+            want$m, ", maxit = ", want$maxit, ". A resample imputed ",
+            "differently corrects the optimism of a different strategy.")
+    }
+  }
+  invisible(TRUE)
+}
+
+#' A fingerprint of one fit
+#'
+#' Coefficients, equation and development size, hashed. Two performance
+#' figures can be combined only when their fingerprints agree.
+#' @param model An [mm_model()].
+#' @return A string.
+#' @keywords internal
+mm_fit_fingerprint <- function(model) {
+  digest::digest(list(stats::coef(model$fit),
+                      paste(deparse(model$formula), collapse = " "),
+                      model$n_dev))
+}
+
+#' Apparent and optimism-corrected performance, from one fit only
+#'
+#' Pairs the apparent metrics of `apparent_from` with the optimism of
+#' `correction_from`, and refuses when the two came from different fits:
+#' subtracting one model's optimism from another's apparent figure yields a
+#' number that is wrong in no visible way.
+#' @param apparent_from,correction_from Results of [mm_full_process()].
+#' @param correction_from Defaults to `apparent_from`.
+#' @return An object of class `mm_performance_pair`.
+#' @keywords internal
+mm_performance_pair <- function(apparent_from,
+                                correction_from = apparent_from) {
+  fa <- apparent_from$fingerprint
+  fc <- correction_from$fingerprint
+  if (is.null(fa) || is.null(fc) || !identical(fa, fc)) {
+    stop("the apparent performance and the optimism correction come from ",
+         "different fits (or one carries no fingerprint). Both must come ",
+         "from the same fit.", call. = FALSE)
+  }
+  wanted <- names(correction_from$optimism)
+  apparent <- unlist(apparent_from$apparent[intersect(
+    wanted, names(apparent_from$apparent))])
+  structure(list(apparent = apparent,
+                 optimism = correction_from$optimism[names(apparent)],
+                 corrected = apparent - correction_from$optimism[names(apparent)],
+                 fingerprint = fa),
+            class = "mm_performance_pair")
 }

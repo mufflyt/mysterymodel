@@ -1,3 +1,30 @@
+# mysterymodel 0.1.0
+
+## Validation guards
+
+* `mm_adequacy()` now requires `r2_source` ("anticipated", "adjusted" or
+  "apparent") and refuses an apparent R-squared unless
+  `allow_apparent = TRUE`. It takes `candidate_parameters`, required when
+  `selected = TRUE` and never below the fitted count, and passes the
+  candidate count to `pmsampsize`. `mm_model()` now feeds it the apparent
+  R-squared shrunk by the heuristic shrinkage factor, labelled "adjusted", so
+  its required sample is larger than before; the print names the source.
+* `mm_full_process()` and `mm_validate()` take `retune`. A penalised model is
+  refused unless a `refit` re-tunes the penalty in every resample and
+  `retune = TRUE`; an unpenalised refit is refused, and a penalty that never
+  moves warns. A model carrying `imputation = list(m, maxit, selection)` must
+  be refitted with the same `m` and `maxit` in every resample, and selection
+  on a single imputation is refused. The result carries a `fingerprint`, and
+  `mm_performance_pair()` refuses to combine apparent and optimism figures
+  from different fits.
+* `mm_folds()` assigns cross-validation folds by cluster and
+  `mm_check_folds()` refuses a cluster that spans folds.
+* `mm_recal_intercept()` and `mm_recal_slope()` take `row_id` and record the
+  rows they were fitted on; the new `mm_recal_report()` refuses to evaluate a
+  correction on those rows.
+* `mm_decision_curve()` names a numeric outcome that is not 0/1 instead of
+  inferring an event level from it.
+
 # mysterymodel 0.0.0.9000
 
 First development version; nothing is released yet. This records the history

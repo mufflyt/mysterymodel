@@ -1,6 +1,6 @@
 Package: mysterymodel
 Title: Opinionated Workflow for Clinical Prediction Models
-Version: 0.0.0.9001
+Version: 0.1.0
 Authors@R: 
     person("Tyler", "Muffly", email = "tyler.muffly@dhha.org",
            role = c("aut", "cre"))

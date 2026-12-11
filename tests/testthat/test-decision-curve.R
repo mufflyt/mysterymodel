@@ -114,7 +114,8 @@ test_that("D06 an outcome that cannot be binary is refused by name", {
   three <- factor(sample(c("a", "b", "c"), length(f$y), TRUE))
   expect_error(mm_decision_curve(three, f$p, f$th), "cannot infer the event")
   cont <- stats::rnorm(length(f$y))
-  expect_error(mm_decision_curve(cont, f$p, f$th), "cannot infer the event")
+  expect_error(mm_decision_curve(cont, f$p, f$th),
+               "must be 0/1, logical, or a two-level factor")
 })
 
 test_that("D07 one outcome class is refused: net benefit needs both", {

@@ -503,11 +503,22 @@ mm_model <- function(project, cohort, nonlinear = NULL,
   # Section 19: the parameter budget is reported, and an overly ambitious
   # one warns rather than passing quietly. Splines and interactions are
   # counted, because they are the terms that get spent without being noticed.
+  # The requirement needs an R-squared that is not the apparent one, so the
+  # apparent value is shrunk by the heuristic factor (Riley et al. 2020) and
+  # labelled; only when that factor is uncomputable is the apparent one used,
+  # and then it is labelled apparent.
+  n_par <- length(stats::coef(fit)) - 1L
+  lr <- unname(fit$stats["Model L.R."])
+  r2 <- unname(fit$stats["R2"])
+  s_vh <- if (length(lr) == 1L && is.finite(lr) && lr > 0)
+    (lr - n_par) / lr else NA_real_
+  adjusted <- is.finite(s_vh) && s_vh > 0
   adequacy <- mm_adequacy(
-    n = n_fitted, events = events_fitted,
-    parameters = length(stats::coef(fit)) - 1L,
-    nagelkerke = unname(fit$stats["R2"]),
-    likelihood_ratio = unname(fit$stats["Model L.R."]))
+    n = n_fitted, events = events_fitted, parameters = n_par,
+    nagelkerke = if (adjusted) r2 * s_vh else r2,
+    likelihood_ratio = lr,
+    r2_source = if (adjusted) "adjusted" else "apparent",
+    allow_apparent = !adjusted)
   if (!isTRUE(adequacy$adequate)) {
     warning("the development sample may be too small for this model: ",
             adequacy$reason, ". Coefficients from a sample this size are ",
