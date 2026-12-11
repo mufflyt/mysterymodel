@@ -281,6 +281,9 @@ mm_assert_resamples_used <- function(obj, requested) {
 mm_validate <- function(model, cohort, B = 200L, full_process = FALSE,
                         refit = NULL, retune = FALSE, ...) {
   mm_reject_dots(..., allowed = c("B", "full_process", "refit", "retune"))
+  if (!is.logical(retune) || length(retune) != 1L || is.na(retune)) {
+    stop("`retune` must be TRUE or FALSE.", call. = FALSE)
+  }
   if (!inherits(model, "mm_model")) {
     stop("`model` must come from mm_model().", call. = FALSE)
   }

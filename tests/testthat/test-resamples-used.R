@@ -89,8 +89,11 @@ test_that("mm_validate() refuses b = and names B", {
                "`b` \\(did you mean `B`\\?\\)")
   expect_error(mm_validate(model, cohort, Full_Process = TRUE),
                "did you mean `full_process`")
-  expect_error(mm_validate(model, cohort, 20, FALSE, NULL, 5),
+  expect_error(mm_validate(model, cohort, 20, FALSE, NULL, FALSE, 5),
                "an unnamed argument")
+  # a stray positional value landing in `retune` is refused, not coerced
+  expect_error(mm_validate(model, cohort, 20, FALSE, NULL, 5),
+               "`retune` must be TRUE or FALSE")
   expect_error(mm_validate(model, cohort, nonsense = 1),
                "Unknown argument\\(s\\): `nonsense`\\.")
 })
