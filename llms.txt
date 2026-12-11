@@ -605,6 +605,8 @@ monotone, so it reorders nobody and cannot repair discrimination.
   : Per-stratum intercept corrections
 - [`mm_recal_mi()`](https://mufflyt.github.io/mysterymodel/reference/mm_recal_mi.md)
   : Estimate a correction on each imputation and pool it
+- [`mm_recal_report()`](https://mufflyt.github.io/mysterymodel/reference/mm_recal_report.md)
+  : Evaluate a recalibration on rows it was not fitted on
 - [`mm_rubin()`](https://mufflyt.github.io/mysterymodel/reference/mm_rubin.md)
   : Combine one scalar estimate across imputations by Rubin's rules
 

@@ -9,7 +9,7 @@ and `b` is the parameter that needs it, because whether `b` differs from
 ## Usage
 
 ``` r
-mm_recal_slope(lp, y, cluster = NULL, positive = NULL)
+mm_recal_slope(lp, y, cluster = NULL, positive = NULL, row_id = NULL)
 ```
 
 ## Arguments
@@ -35,10 +35,17 @@ mm_recal_slope(lp, y, cluster = NULL, positive = NULL)
   The level that means the event, as in
   [`mm_project()`](https://mufflyt.github.io/mysterymodel/reference/mm_project.md).
 
+- row_id:
+
+  Optional identifiers of the rows, one per element of `lp`. Recorded so
+  [`mm_recal_report()`](https://mufflyt.github.io/mysterymodel/reference/mm_recal_report.md)
+  can refuse to evaluate the correction on any of the rows it was fitted
+  on.
+
 ## Value
 
 A list: `a`, `b`, `se_a`, `se_b`, `b_z`, `b_p`, `n`, `events`,
-`cluster_robust`, `n_clusters`, and a one-line `reason`.
+`cluster_robust`, `n_clusters`, `fitted_on`, and a one-line `reason`.
 
 ## Details
 

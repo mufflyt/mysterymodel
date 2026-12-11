@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -317,7 +317,7 @@ wrong.</p>
 <span>                  interactions <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"prior_uti"</span>, <span class="st">"sex"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>                  knots        <span class="op">=</span> <span class="fl">4</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Warning: the development sample may be too small for this model: 317 rows is</span></span>
-<span><span class="co">#&gt; 663 short of the 980 a model of 9 parameter(s) needs at 10.1% prevalence for</span></span>
+<span><span class="co">#&gt; 1196 short of the 1513 a model of 9 parameter(s) needs at 10.1% prevalence for</span></span>
 <span><span class="co">#&gt; 90% shrinkage. Coefficients from a sample this size are expected to be</span></span>
 <span><span class="co">#&gt; overfitted; see the adequacy element of the returned object.</span></span>
 <span></span>
@@ -326,7 +326,7 @@ wrong.</p>
 <span><span class="co">#&gt;   formula    .mm_y ~ rms::rcs(age, 4) + bmi + sex + prior_uti + indication +     prior_uti:sex</span></span>
 <span><span class="co">#&gt;   developed  317 rows, 32 events</span></span>
 <span><span class="co">#&gt;   held out   153 rows</span></span>
-<span><span class="co">#&gt;   parameters 9 non-intercept, 663 short of the sample they need</span></span>
+<span><span class="co">#&gt;   parameters 9 non-intercept, 1196 short of the sample they need</span></span>
 <span><span class="co">#&gt;   apparent C 0.7553</span></span>
 <span><span class="co">#&gt;   fingerprint 19cfa83188eb2568</span></span></code></pre></div>
 <p>The warning is the sample-size gate, and it is the honest answer for
@@ -339,8 +339,8 @@ reported as description and labelled as such:</p>
 <span><span class="co">#&gt;   development 317 rows, 32 events (10.1%)</span></span>
 <span><span class="co">#&gt;   parameters  9 non-intercept, 3.6 events each (description, not the criterion)</span></span>
 <span><span class="co">#&gt;   shrinkage   0.655 expected, heuristic</span></span>
-<span><span class="co">#&gt;   requires    980 rows, 99 events (Riley, from the fitted R2 of 0.164)</span></span>
-<span><span class="co">#&gt;   317 rows is 663 short of the 980 a model of 9 parameter(s) needs at 10.1% prevalence for 90% shrinkage</span></span></code></pre></div>
+<span><span class="co">#&gt;   requires    1513 rows, 153 events (Riley, 9 candidate parameter(s), adjusted R2 of 0.108)</span></span>
+<span><span class="co">#&gt;   317 rows is 1196 short of the 1513 a model of 9 parameter(s) needs at 10.1% prevalence for 90% shrinkage</span></span></code></pre></div>
 <p>Two independent routes agree. The heuristic shrinkage above is
 computed from the likelihood ratio and the parameter count; the
 bootstrap calibration slopes in the validation section below are
@@ -450,8 +450,8 @@ and the model still fits:</p>
 <span><span class="co">#&gt; 0.9966129, events start at 5.438149, over 100 compared row(s). Check</span></span>
 <span><span class="co">#&gt; when each was measured relative to `event`, which no comparison of</span></span>
 <span><span class="co">#&gt; columns can tell you.</span></span>
-<span><span class="co">#&gt; the development sample may be too small for this model: 100 rows is 18</span></span>
-<span><span class="co">#&gt; short of the 118 a model of 2 parameter(s) needs at 4.0% prevalence for</span></span>
+<span><span class="co">#&gt; the development sample may be too small for this model: 100 rows is 20</span></span>
+<span><span class="co">#&gt; short of the 120 a model of 2 parameter(s) needs at 4.0% prevalence for</span></span>
 <span><span class="co">#&gt; 90% shrinkage. Coefficients from a sample this size are expected to be</span></span>
 <span><span class="co">#&gt; overfitted; see the adequacy element of the returned object.</span></span></code></pre></div>
 <p><strong>A strong predictor</strong> is reported as nothing at all. A

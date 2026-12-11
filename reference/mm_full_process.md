@@ -12,7 +12,8 @@ mm_full_process(
   cohort,
   B = 200L,
   min_valid = mm_min_resamples(B),
-  refit = NULL
+  refit = NULL,
+  retune = FALSE
 )
 ```
 
@@ -46,6 +47,13 @@ mm_full_process(
   imputation - so the choice is re-made inside every resample and its
   optimism is in the correction. It is called once on the development
   rows first, and must give the same equation as `model`.
+
+- retune:
+
+  `TRUE` to declare that `refit` re-chooses the penalty inside each
+  resample. Required when `model` is penalised: a penalty chosen once on
+  all the rows and then held fixed leaves the optimism of choosing it
+  out of the correction.
 
 ## Value
 
@@ -91,3 +99,12 @@ Resamples that cannot be fitted are counted rather than dropped quietly.
 A resample missing a factor level, or separating, is a real feature of
 small cohorts, and an optimism averaged over the survivors of a
 selection nobody reported is not the quantity it claims to be.
+
+## Imputation and selection
+
+A model that carries `imputation = list(m, maxit, selection)` was
+developed on multiply imputed data. Its `refit` must return models
+carrying the same `m` and `maxit`, which is checked on every resample
+and is an error on mismatch. `selection = "single"`, terms chosen on one
+imputed data set, is refused; `"across"` (chosen over all imputations)
+and `"none"` are accepted.

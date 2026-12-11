@@ -14,7 +14,11 @@ mm_adequacy(
   parameters,
   nagelkerke,
   likelihood_ratio = NA_real_,
-  shrinkage = 0.9
+  shrinkage = 0.9,
+  r2_source = c("anticipated", "adjusted", "apparent"),
+  allow_apparent = FALSE,
+  candidate_parameters = NULL,
+  selected = FALSE
 )
 ```
 
@@ -33,11 +37,11 @@ mm_adequacy(
 
 - parameters:
 
-  Non-intercept model parameters.
+  Non-intercept parameters of the fitted model.
 
 - nagelkerke:
 
-  Nagelkerke R-squared from the fitted model.
+  Nagelkerke R-squared, of the kind `r2_source` names.
 
 - likelihood_ratio:
 
@@ -46,6 +50,24 @@ mm_adequacy(
 - shrinkage:
 
   Target shrinkage for the requirement, conventionally 0.9.
+
+- r2_source:
+
+  Where `nagelkerke` came from: `"anticipated"` (from outside these
+  data), `"adjusted"` (optimism-adjusted) or `"apparent"`. Required.
+
+- allow_apparent:
+
+  `TRUE` to accept an apparent R-squared anyway.
+
+- candidate_parameters:
+
+  Parameters considered before any selection. Defaults to `parameters`,
+  and is required when `selected = TRUE`.
+
+- selected:
+
+  Whether the fitted terms were chosen from a larger set.
 
 ## Value
 
@@ -62,7 +84,16 @@ the criterion, which is what the specification asks for.
 One circularity is disclosed rather than hidden. The required sample
 size depends on the model's explanatory performance, which before
 fitting is a guess and after fitting is an estimate from the very data
-whose adequacy is in question. The figure here uses the fitted
-Nagelkerke R-squared, so it answers "was this sample adequate for the
-model it produced", not "how large a sample should have been collected".
-The second question needs an R-squared from outside these data.
+whose adequacy is in question. The apparent R-squared of the fitted
+model is optimistic and makes the requirement too lenient, so it is
+refused unless `allow_apparent = TRUE`, and `r2_source` is printed
+beside the figure.
+[`mm_model()`](https://mufflyt.github.io/mysterymodel/reference/mm_model.md)
+passes the apparent value shrunk by the heuristic shrinkage factor
+(Riley et al. 2020), labelled "adjusted".
+
+The parameter count is the CANDIDATE count. A model whose terms were
+selected spent the degrees of freedom of every term it considered, not
+only of those it kept, so `selected = TRUE` requires
+`candidate_parameters`, and a candidate count below the fitted count is
+refused.

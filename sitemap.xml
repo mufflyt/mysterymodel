@@ -37,7 +37,9 @@
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_calculator_threshold.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_calculator_ui.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_candidate_pairs.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_check_folds.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_check_positive.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_check_refit_matches.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_check_resamples.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_clean.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_collinearity_report.html</loc></url>
@@ -50,6 +52,8 @@
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_evaluable.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_event_indicator.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_exclusive_axes.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_fit_fingerprint.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_folds.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_full_process.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_gvif.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_interaction_health.html</loc></url>
@@ -74,13 +78,17 @@
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_nomogram_risk.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_off_axis.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_parameter_budget.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_penalty_of.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_performance_pair.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_predict.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_project.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_reading_error.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_apply.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_by.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_fitted_on.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_intercept.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_mi.html</loc></url>
+<url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_report.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_recal_slope.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_redun_check.html</loc></url>
 <url><loc>https://mufflyt.github.io/mysterymodel/reference/mm_reference_profile.html</loc></url>

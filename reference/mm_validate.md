@@ -7,7 +7,15 @@ another is the commonest way a published model flatters itself.
 ## Usage
 
 ``` r
-mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL, ...)
+mm_validate(
+  model,
+  cohort,
+  B = 200L,
+  full_process = FALSE,
+  refit = NULL,
+  retune = FALSE,
+  ...
+)
 ```
 
 ## Arguments
@@ -40,6 +48,12 @@ mm_validate(model, cohort, B = 200L, full_process = FALSE, refit = NULL, ...)
   imputation - made repeatable inside a resample, so their optimism
   reaches the correction instead of being excluded from it. Checked
   against `model` on the development rows before any resample is drawn.
+
+- retune:
+
+  Passed to
+  [`mm_full_process()`](https://mufflyt.github.io/mysterymodel/reference/mm_full_process.md):
+  `TRUE` declares that `refit` re-tunes a penalty inside each resample.
 
 - ...:
 

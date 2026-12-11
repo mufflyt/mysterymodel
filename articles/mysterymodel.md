@@ -291,7 +291,7 @@ model <- mm_model(project, cohort$data,
                   interactions = list(c("prior_uti", "sex")),
                   knots        = 4)
 #> Warning: the development sample may be too small for this model: 317 rows is
-#> 663 short of the 980 a model of 9 parameter(s) needs at 10.1% prevalence for
+#> 1196 short of the 1513 a model of 9 parameter(s) needs at 10.1% prevalence for
 #> 90% shrinkage. Coefficients from a sample this size are expected to be
 #> overfitted; see the adequacy element of the returned object.
 
@@ -300,7 +300,7 @@ model
 #>   formula    .mm_y ~ rms::rcs(age, 4) + bmi + sex + prior_uti + indication +     prior_uti:sex
 #>   developed  317 rows, 32 events
 #>   held out   153 rows
-#>   parameters 9 non-intercept, 663 short of the sample they need
+#>   parameters 9 non-intercept, 1196 short of the sample they need
 #>   apparent C 0.7553
 #>   fingerprint 19cfa83188eb2568
 ```
@@ -317,8 +317,8 @@ model$adequacy
 #>   development 317 rows, 32 events (10.1%)
 #>   parameters  9 non-intercept, 3.6 events each (description, not the criterion)
 #>   shrinkage   0.655 expected, heuristic
-#>   requires    980 rows, 99 events (Riley, from the fitted R2 of 0.164)
-#>   317 rows is 663 short of the 980 a model of 9 parameter(s) needs at 10.1% prevalence for 90% shrinkage
+#>   requires    1513 rows, 153 events (Riley, 9 candidate parameter(s), adjusted R2 of 0.108)
+#>   317 rows is 1196 short of the 1513 a model of 9 parameter(s) needs at 10.1% prevalence for 90% shrinkage
 ```
 
 Two independent routes agree. The heuristic shrinkage above is computed
@@ -450,8 +450,8 @@ flagged <- withCallingHandlers(
 #> 0.9966129, events start at 5.438149, over 100 compared row(s). Check
 #> when each was measured relative to `event`, which no comparison of
 #> columns can tell you.
-#> the development sample may be too small for this model: 100 rows is 18
-#> short of the 118 a model of 2 parameter(s) needs at 4.0% prevalence for
+#> the development sample may be too small for this model: 100 rows is 20
+#> short of the 120 a model of 2 parameter(s) needs at 4.0% prevalence for
 #> 90% shrinkage. Coefficients from a sample this size are expected to be
 #> overfitted; see the adequacy element of the returned object.
 ```

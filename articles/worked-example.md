@@ -429,7 +429,7 @@ fits$D
 #>   formula    .mm_y ~ rms::rcs(age, 4) + bmi + sex + prior_uti + indication +     prior_uti:sex
 #>   developed  551 rows, 64 events
 #>   held out   190 rows
-#>   parameters 9 non-intercept, 710 short of the sample they need
+#>   parameters 9 non-intercept, 1128 short of the sample they need
 #>   apparent C 0.7116
 #>   fingerprint b3f37e1158cc3266
 ```
@@ -461,8 +461,8 @@ fits$C$adequacy
 #>   development 741 rows, 83 events (11.2%)
 #>   parameters  9 non-intercept, 9.2 events each (description, not the criterion)
 #>   shrinkage   0.739 expected, heuristic
-#>   requires    1716 rows, 193 events (Riley, from the fitted R2 of 0.090)
-#>   741 rows is 975 short of the 1716 a model of 9 parameter(s) needs at 11.2% prevalence for 90% shrinkage
+#>   requires    2338 rows, 262 events (Riley, 9 candidate parameter(s), adjusted R2 of 0.067)
+#>   741 rows is 1597 short of the 2338 a model of 9 parameter(s) needs at 11.2% prevalence for 90% shrinkage
 ```
 
 That gate can also be asked a counterfactual question, which is the one
@@ -474,12 +474,13 @@ if its explanatory performance were the 0.25 a previous study reported?
 mysterymodel:::mm_adequacy(
   n = fits$C$n_dev, events = fits$C$events_dev,
   parameters = fits$C$adequacy$parameters, nagelkerke = 0.25,
+  r2_source = "anticipated",
   likelihood_ratio = unname(fits$C$fit$stats[["Model L.R."]]))
 #> <mm_adequacy>  adequate: TRUE
 #>   development 741 rows, 83 events (11.2%)
 #>   parameters  9 non-intercept, 9.2 events each (description, not the criterion)
 #>   shrinkage   0.739 expected, heuristic
-#>   requires    597 rows, 67 events (Riley, from the fitted R2 of 0.250)
+#>   requires    597 rows, 67 events (Riley, 9 candidate parameter(s), anticipated R2 of 0.250)
 #>   741 rows meets the 597 a model of 9 parameter(s) needs
 ```
 
@@ -636,8 +637,8 @@ data.frame(
   shrinkage = round(c(fits$A$adequacy$heuristic_shrinkage,
                       fits$B$adequacy$heuristic_shrinkage), 3))
 #>   analysis parameters required_n short_by shrinkage
-#> 1        A          6       1658      917     0.749
-#> 2        B          8       1760     1019     0.735
+#> 1        A          6       2220     1479     0.749
+#> 2        B          8       2443     1702     0.735
 ```
 
 So B buys a shape worth a tenth or two of predicted risk towards the top
@@ -911,7 +912,7 @@ mysterymodel:::mm_check_resamples(2.7)
 
 figures <- file.path(tempdir(), "worked-example")
 nom <- mm_nomogram(fits$D, out_dir = figures, width = 13, height = 9)
-#> wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/uds-d_nomogram.png
+#> wrote 3 nomogram file(s): /tmp/RtmpYEly58/worked-example/uds-d_nomogram.pdf, /tmp/RtmpYEly58/worked-example/uds-d_nomogram.svg, /tmp/RtmpYEly58/worked-example/uds-d_nomogram.png
 nom
 #> <mm_nomogram>
 #>   axes            age, bmi, sex (prior_uti=no), sex (prior_uti=yes), indication
@@ -1102,7 +1103,7 @@ c(between_ticks = direct$bound, lp_scale = direct$lp,
 
 exported <- mysterymodel:::mm_nomogram_export(
   nom$nomogram, figures, "worked-example", width = 13, height = 9)
-#> wrote 3 nomogram file(s): /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.pdf, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.svg, /tmp/Rtmpyk4yal/worked-example/worked-example_nomogram.png
+#> wrote 3 nomogram file(s): /tmp/RtmpYEly58/worked-example/worked-example_nomogram.pdf, /tmp/RtmpYEly58/worked-example/worked-example_nomogram.svg, /tmp/RtmpYEly58/worked-example/worked-example_nomogram.png
 basename(exported)
 #> [1] "worked-example_nomogram.pdf" "worked-example_nomogram.svg"
 #> [3] "worked-example_nomogram.png"
@@ -1192,7 +1193,7 @@ c(functions = length(everything),
   exported = length(intersect(everything, exported_fns)),
   used_here = sum(used))
 #> functions  exported used_here 
-#>        95        22        40
+#>       103        23        40
 sort(everything[!used])
 #>  [1] "mm_an"                        "mm_anova_block"              
 #>  [3] "mm_assert_resamples_used"     "mm_band_text_clinician"      
@@ -1205,23 +1206,27 @@ sort(everything[!used])
 #> [17] "mm_calculator_model_card"     "mm_calculator_nomogram"      
 #> [19] "mm_calculator_nomogram_panel" "mm_calculator_threshold"     
 #> [21] "mm_calculator_ui"             "mm_candidate_pairs"          
-#> [23] "mm_check_positive"            "mm_collinearity_report"      
-#> [25] "mm_cor_pairs"                 "mm_decision_curve"           
-#> [27] "mm_draw_splines"              "mm_exclusive_axes"           
-#> [29] "mm_gvif"                      "mm_interaction_health"       
-#> [31] "mm_interaction_rank"          "mm_interaction_support"      
-#> [33] "mm_matrix_rank"               "mm_min_resamples"            
-#> [35] "mm_no_corrected_interval"     "mm_no_information"           
-#> [37] "mm_nomogram_page"             "mm_parameter_budget"         
-#> [39] "mm_recal_apply"               "mm_recal_by"                 
-#> [41] "mm_recal_intercept"           "mm_recal_mi"                 
-#> [43] "mm_recal_slope"               "mm_redun_check"              
-#> [45] "mm_reference_profile"         "mm_reject_dots"              
-#> [47] "mm_relabel_axes"              "mm_require_fit"              
-#> [49] "mm_risk_ticks"                "mm_rubin"                    
-#> [51] "mm_title_case"                "mm_title_case_levels"        
-#> [53] "mm_undrawable_blocks"         "mm_unfittable_ordered"       
-#> [55] "mm_vif_check"
+#> [23] "mm_check_folds"               "mm_check_positive"           
+#> [25] "mm_check_refit_matches"       "mm_collinearity_report"      
+#> [27] "mm_cor_pairs"                 "mm_decision_curve"           
+#> [29] "mm_draw_splines"              "mm_exclusive_axes"           
+#> [31] "mm_fit_fingerprint"           "mm_folds"                    
+#> [33] "mm_gvif"                      "mm_interaction_health"       
+#> [35] "mm_interaction_rank"          "mm_interaction_support"      
+#> [37] "mm_matrix_rank"               "mm_min_resamples"            
+#> [39] "mm_no_corrected_interval"     "mm_no_information"           
+#> [41] "mm_nomogram_page"             "mm_parameter_budget"         
+#> [43] "mm_penalty_of"                "mm_performance_pair"         
+#> [45] "mm_recal_apply"               "mm_recal_by"                 
+#> [47] "mm_recal_fitted_on"           "mm_recal_intercept"          
+#> [49] "mm_recal_mi"                  "mm_recal_report"             
+#> [51] "mm_recal_slope"               "mm_redun_check"              
+#> [53] "mm_reference_profile"         "mm_reject_dots"              
+#> [55] "mm_relabel_axes"              "mm_require_fit"              
+#> [57] "mm_risk_ticks"                "mm_rubin"                    
+#> [59] "mm_title_case"                "mm_title_case_levels"        
+#> [61] "mm_undrawable_blocks"         "mm_unfittable_ordered"       
+#> [63] "mm_vif_check"
 ```
 
 The ones it does not reach are helpers whose results are already on the

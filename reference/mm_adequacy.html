@@ -13,7 +13,7 @@ development sample a model of this shape would need."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,7 +65,11 @@ development sample a model of this shape would need.</p>
 <span>  <span class="va">parameters</span>,</span>
 <span>  <span class="va">nagelkerke</span>,</span>
 <span>  likelihood_ratio <span class="op">=</span> <span class="cn">NA_real_</span>,</span>
-<span>  shrinkage <span class="op">=</span> <span class="fl">0.9</span></span>
+<span>  shrinkage <span class="op">=</span> <span class="fl">0.9</span>,</span>
+<span>  r2_source <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"anticipated"</span>, <span class="st">"adjusted"</span>, <span class="st">"apparent"</span><span class="op">)</span>,</span>
+<span>  allow_apparent <span class="op">=</span> <span class="cn">FALSE</span>,</span>
+<span>  candidate_parameters <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  selected <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -84,11 +88,11 @@ back off the fit for that reason.</p></dd>
 
 
 <dt id="arg-parameters">parameters<a class="anchor" aria-label="anchor" href="#arg-parameters"></a></dt>
-<dd><p>Non-intercept model parameters.</p></dd>
+<dd><p>Non-intercept parameters of the fitted model.</p></dd>
 
 
 <dt id="arg-nagelkerke">nagelkerke<a class="anchor" aria-label="anchor" href="#arg-nagelkerke"></a></dt>
-<dd><p>Nagelkerke R-squared from the fitted model.</p></dd>
+<dd><p>Nagelkerke R-squared, of the kind <code>r2_source</code> names.</p></dd>
 
 
 <dt id="arg-likelihood-ratio">likelihood_ratio<a class="anchor" aria-label="anchor" href="#arg-likelihood-ratio"></a></dt>
@@ -97,6 +101,24 @@ back off the fit for that reason.</p></dd>
 
 <dt id="arg-shrinkage">shrinkage<a class="anchor" aria-label="anchor" href="#arg-shrinkage"></a></dt>
 <dd><p>Target shrinkage for the requirement, conventionally 0.9.</p></dd>
+
+
+<dt id="arg-r-source">r2_source<a class="anchor" aria-label="anchor" href="#arg-r-source"></a></dt>
+<dd><p>Where <code>nagelkerke</code> came from: <code>"anticipated"</code> (from outside
+these data), <code>"adjusted"</code> (optimism-adjusted) or <code>"apparent"</code>. Required.</p></dd>
+
+
+<dt id="arg-allow-apparent">allow_apparent<a class="anchor" aria-label="anchor" href="#arg-allow-apparent"></a></dt>
+<dd><p><code>TRUE</code> to accept an apparent R-squared anyway.</p></dd>
+
+
+<dt id="arg-candidate-parameters">candidate_parameters<a class="anchor" aria-label="anchor" href="#arg-candidate-parameters"></a></dt>
+<dd><p>Parameters considered before any selection.
+Defaults to <code>parameters</code>, and is required when <code>selected = TRUE</code>.</p></dd>
+
+
+<dt id="arg-selected">selected<a class="anchor" aria-label="anchor" href="#arg-selected"></a></dt>
+<dd><p>Whether the fitted terms were chosen from a larger set.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -112,10 +134,15 @@ is what the specification asks for.</p>
 <p>One circularity is disclosed rather than hidden. The required sample size
 depends on the model's explanatory performance, which before fitting is a
 guess and after fitting is an estimate from the very data whose adequacy is
-in question. The figure here uses the fitted Nagelkerke R-squared, so it
-answers "was this sample adequate for the model it produced", not "how
-large a sample should have been collected". The second question needs an
-R-squared from outside these data.</p>
+in question. The apparent R-squared of the fitted model is optimistic and
+makes the requirement too lenient, so it is refused unless
+<code>allow_apparent = TRUE</code>, and <code>r2_source</code> is printed beside the figure.
+<code><a href="mm_model.html">mm_model()</a></code> passes the apparent value shrunk by the heuristic shrinkage
+factor (Riley et al. 2020), labelled "adjusted".</p>
+<p>The parameter count is the CANDIDATE count. A model whose terms were
+selected spent the degrees of freedom of every term it considered, not only
+of those it kept, so <code>selected = TRUE</code> requires <code>candidate_parameters</code>, and
+a candidate count below the fitted count is refused.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

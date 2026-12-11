@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -43,6 +43,22 @@
       <small>Source: <a href="https://github.com/mufflyt/mysterymodel/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.1.0" id="mysterymodel-010">mysterymodel 0.1.0<a class="anchor" aria-label="anchor" href="#mysterymodel-010"></a></h2>
+<div class="section level3">
+<h3 id="validation-guards-0-1-0">Validation guards<a class="anchor" aria-label="anchor" href="#validation-guards-0-1-0"></a></h3>
+<ul><li>
+<code><a href="../reference/mm_adequacy.html">mm_adequacy()</a></code> now requires <code>r2_source</code> (“anticipated”, “adjusted” or “apparent”) and refuses an apparent R-squared unless <code>allow_apparent = TRUE</code>. It takes <code>candidate_parameters</code>, required when <code>selected = TRUE</code> and never below the fitted count, and passes the candidate count to <code>pmsampsize</code>. <code><a href="../reference/mm_model.html">mm_model()</a></code> now feeds it the apparent R-squared shrunk by the heuristic shrinkage factor, labelled “adjusted”, so its required sample is larger than before; the print names the source.</li>
+<li>
+<code><a href="../reference/mm_full_process.html">mm_full_process()</a></code> and <code><a href="../reference/mm_validate.html">mm_validate()</a></code> take <code>retune</code>. A penalised model is refused unless a <code>refit</code> re-tunes the penalty in every resample and <code>retune = TRUE</code>; an unpenalised refit is refused, and a penalty that never moves warns. A model carrying <code>imputation = list(m, maxit, selection)</code> must be refitted with the same <code>m</code> and <code>maxit</code> in every resample, and selection on a single imputation is refused. The result carries a <code>fingerprint</code>, and <code><a href="../reference/mm_performance_pair.html">mm_performance_pair()</a></code> refuses to combine apparent and optimism figures from different fits.</li>
+<li>
+<code><a href="../reference/mm_folds.html">mm_folds()</a></code> assigns cross-validation folds by cluster and <code><a href="../reference/mm_check_folds.html">mm_check_folds()</a></code> refuses a cluster that spans folds.</li>
+<li>
+<code><a href="../reference/mm_recal_intercept.html">mm_recal_intercept()</a></code> and <code><a href="../reference/mm_recal_slope.html">mm_recal_slope()</a></code> take <code>row_id</code> and record the rows they were fitted on; the new <code><a href="../reference/mm_recal_report.html">mm_recal_report()</a></code> refuses to evaluate a correction on those rows.</li>
+<li>
+<code><a href="../reference/mm_decision_curve.html">mm_decision_curve()</a></code> names a numeric outcome that is not 0/1 instead of inferring an event level from it.</li>
+</ul></div>
+</div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.0.0.9000" id="mysterymodel-0009000">mysterymodel 0.0.0.9000<a class="anchor" aria-label="anchor" href="#mysterymodel-0009000"></a></h2>
 <p>First development version; nothing is released yet. This records the history by theme rather than by version. Each entry names the pull request that made the change and, where a question had to be settled rather than merely implemented, the record in <code>inst/decisions.md</code> that settled it.</p>

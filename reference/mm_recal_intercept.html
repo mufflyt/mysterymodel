@@ -11,7 +11,7 @@ predicts too low."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -56,7 +56,7 @@ predicts too low.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mm_recal_intercept</span><span class="op">(</span><span class="va">lp</span>, <span class="va">y</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, positive <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">mm_recal_intercept</span><span class="op">(</span><span class="va">lp</span>, <span class="va">y</span>, cluster <span class="op">=</span> <span class="cn">NULL</span>, positive <span class="op">=</span> <span class="cn">NULL</span>, row_id <span class="op">=</span> <span class="cn">NULL</span><span class="op">)</span></span></code></pre></div>
     </div>
 
     <div class="section level2">
@@ -79,11 +79,17 @@ predicts too low.</p>
 <dt id="arg-positive">positive<a class="anchor" aria-label="anchor" href="#arg-positive"></a></dt>
 <dd><p>The level that means the event, as in <code><a href="mm_project.html">mm_project()</a></code>.</p></dd>
 
+
+<dt id="arg-row-id">row_id<a class="anchor" aria-label="anchor" href="#arg-row-id"></a></dt>
+<dd><p>Optional identifiers of the rows, one per element of <code>lp</code>.
+Recorded so <code><a href="mm_recal_report.html">mm_recal_report()</a></code> can refuse to evaluate the correction on
+any of the rows it was fitted on.</p></dd>
+
 </dl></div>
     <div class="section level2">
     <h2 id="value">Value<a class="anchor" aria-label="anchor" href="#value"></a></h2>
     <p>A list: <code>a</code>, <code>se</code>, <code>n</code>, <code>events</code>, <code>cluster_robust</code>, <code>n_clusters</code>,
-and a one-line <code>reason</code>.</p>
+<code>fitted_on</code> (row ids and a data fingerprint), and a one-line <code>reason</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>

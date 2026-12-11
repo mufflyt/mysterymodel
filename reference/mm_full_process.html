@@ -11,7 +11,7 @@ every data-dependent choice the strategy makes."></head><body>
 
     <a class="navbar-brand me-2" href="../index.html">mysterymodel</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.0.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,7 +61,8 @@ every data-dependent choice the strategy makes.</p>
 <span>  <span class="va">cohort</span>,</span>
 <span>  B <span class="op">=</span> <span class="fl">200L</span>,</span>
 <span>  min_valid <span class="op">=</span> <span class="fu"><a href="mm_min_resamples.html">mm_min_resamples</a></span><span class="op">(</span><span class="va">B</span><span class="op">)</span>,</span>
-<span>  refit <span class="op">=</span> <span class="cn">NULL</span></span>
+<span>  refit <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  retune <span class="op">=</span> <span class="cn">FALSE</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -94,6 +95,13 @@ data-dependent choice this function cannot see - a selection step, tuning,
 an imputation - so the choice is re-made inside every resample and its
 optimism is in the correction. It is called once on the development rows
 first, and must give the same equation as <code>model</code>.</p></dd>
+
+
+<dt id="arg-retune">retune<a class="anchor" aria-label="anchor" href="#arg-retune"></a></dt>
+<dd><p><code>TRUE</code> to declare that <code>refit</code> re-chooses the penalty inside
+each resample. Required when <code>model</code> is penalised: a penalty chosen once
+on all the rows and then held fixed leaves the optimism of choosing it
+out of the correction.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -133,6 +141,16 @@ careful one.</p>
 resample missing a factor level, or separating, is a real feature of small
 cohorts, and an optimism averaged over the survivors of a selection nobody
 reported is not the quantity it claims to be.</p>
+    </div>
+    <div class="section level2">
+    <h2 id="imputation-and-selection">Imputation and selection<a class="anchor" aria-label="anchor" href="#imputation-and-selection"></a></h2>
+
+
+<p>A model that carries <code>imputation = list(m, maxit, selection)</code> was developed
+on multiply imputed data. Its <code>refit</code> must return models carrying the same
+<code>m</code> and <code>maxit</code>, which is checked on every resample and is an error on
+mismatch. <code>selection = "single"</code>, terms chosen on one imputed data set, is
+refused; <code>"across"</code> (chosen over all imputations) and <code>"none"</code> are accepted.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
